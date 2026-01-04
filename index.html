@@ -1,0 +1,156 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hi & Buy | Simple Marketplace</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+    }
+    header {
+      background: #ff9900;
+      color: #fff;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { margin: 0; }
+    nav button {
+      background: #fff;
+      border: none;
+      padding: 8px 12px;
+      margin-left: 5px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .container {
+      padding: 20px;
+    }
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+    .card {
+      background: #fff;
+      padding: 15px;
+      border-radius: 6px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .card h3 { margin-top: 0; }
+    .card button {
+      background: #ff9900;
+      color: #fff;
+      border: none;
+      padding: 8px;
+      width: 100%;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .hidden { display: none; }
+    form input, form button {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Hi & Buy</h1>
+    <nav>
+      <button onclick="showSection('home')">Home</button>
+      <button onclick="showSection('sell')">Sell</button>
+      <button onclick="showSection('cart')">Cart (<span id="cartCount">0</span>)</button>
+    </nav>
+  </header>  <div class="container">
+    <!-- HOME -->
+    <section id="home">
+      <input type="text" placeholder="Search products..." onkeyup="searchProducts(this.value)" />
+      <div class="products" id="productList"></div>
+    </section><!-- SELL -->
+<section id="sell" class="hidden">
+  <h2>Sell an Item</h2>
+  <form onsubmit="addProduct(event)">
+    <input type="text" id="pname" placeholder="Product name" required />
+    <input type="number" id="pprice" placeholder="Price" required />
+    <button>Add Product</button>
+  </form>
+</section>
+
+<!-- CART -->
+<section id="cart" class="hidden">
+  <h2>Your Cart</h2>
+  <div id="cartItems"></div>
+</section>
+
+  </div>  <script>
+    let products = JSON.parse(localStorage.getItem('products')) || [
+      { name: 'Phone', price: 120000 },
+      { name: 'Shoes', price: 25000 }
+    ];
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    function saveData() {
+      localStorage.setItem('products', JSON.stringify(products));
+      localStorage.setItem('cart', JSON.stringify(cart));
+    }
+
+    function showSection(section) {
+      document.getElementById('home').classList.add('hidden');
+      document.getElementById('sell').classList.add('hidden');
+      document.getElementById('cart').classList.add('hidden');
+      document.getElementById(section).classList.remove('hidden');
+      if (section === 'cart') renderCart();
+    }
+
+    function renderProducts(list = products) {
+      const productList = document.getElementById('productList');
+      productList.innerHTML = '';
+      list.forEach((p, i) => {
+        productList.innerHTML += `
+          <div class="card">
+            <h3>${p.name}</h3>
+            <p>₦${p.price}</p>
+            <button onclick="addToCart(${i})">Add to Cart</button>
+          </div>`;
+      });
+    }
+
+    function addProduct(e) {
+      e.preventDefault();
+      const name = pname.value;
+      const price = pprice.value;
+      products.push({ name, price });
+      saveData();
+      renderProducts();
+      e.target.reset();
+      alert('Product added!');
+    }
+
+    function addToCart(index) {
+      cart.push(products[index]);
+      saveData();
+      document.getElementById('cartCount').innerText = cart.length;
+    }
+
+    function renderCart() {
+      const cartItems = document.getElementById('cartItems');
+      cartItems.innerHTML = '';
+      cart.forEach(item => {
+        cartItems.innerHTML += `<p>${item.name} - ₦${item.price}</p>`;
+      });
+    }
+
+    function searchProducts(keyword) {
+      const filtered = products.filter(p => p.name.toLowerCase().includes(keyword.toLowerCase()));
+      renderProducts(filtered);
+    }
+
+    document.getElementById('cartCount').innerText = cart.length;
+    renderProducts();
+  </script></body>
+</html>
